@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useEffect, useMemo } from "react";
 type Bookmark = {
   id: number;
   title: string;
+  addedAt?: number;
 };
 
 type BookmarkContextType = {
@@ -37,7 +38,7 @@ export const BookmarkProvider = ({ children }: any) => {
     setBookmarks((prev) => {
       if (prev.some((b) => b.id === id)) return prev;
 
-      const updated = [...prev, { id, title }].reverse();
+      const updated = [...prev, { id, title, addedAt: Date.now() }].reverse();
       localStorage.setItem(bookmarkKey, JSON.stringify(updated));
       return updated;
     });

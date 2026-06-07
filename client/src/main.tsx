@@ -1,6 +1,7 @@
 import "./registerSW";
 import { BookmarkProvider } from "./context/BookmarkContext";
 import { SettingsProvider } from "./context/SettingsContext";
+import { AuthProvider } from "./context/AuthContext";
 
 // main.tsx
 import React from "react";
@@ -27,11 +28,13 @@ if ("serviceWorker" in navigator) {
 root.render(
   <React.StrictMode>
     <BrowserRouter>
-      <SettingsProvider>
-        <BookmarkProvider>
-          <MainRoutes />
-        </BookmarkProvider>
-      </SettingsProvider>
+      <AuthProvider>
+        <SettingsProvider>
+          <BookmarkProvider>
+            <MainRoutes />
+          </BookmarkProvider>
+        </SettingsProvider>
+      </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>
 );

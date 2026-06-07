@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Search from "../../component/nav/header/Search";
 import SearchIcon from "../../assets/icons/search";
 
@@ -8,6 +8,7 @@ import TypeSelect from "./TypeSelect";
 import SongLyrics from "./SongLyrics";
 import PageNavigate from "./PageNavigate";
 import ZoomButton from "../../component/ZoomButton";
+import SwipeHint from "./SwipeHint";
 import { useSettings } from "../../context/SettingsContext";
 
 interface SongData {
@@ -28,7 +29,17 @@ const SongMain = () => {
 
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
   const songId = Number(id);
+
+  const [showTutorial, setShowTutorial] = useState(
+    searchParams.get("tutorial") === "true"
+  );
+
+  const handleTutorialClose = () => {
+    setShowTutorial(false);
+    setSearchParams({}, { replace: true });
+  };
 
   // Load song data
   useEffect(() => {
@@ -115,6 +126,10 @@ const SongMain = () => {
       ></div>
 
       {isSearching && <Search searchClickHandler={handleSearchClose} />}
+      <SwipeHint
+        open={showTutorial ? true : undefined}
+        onClose={showTutorial ? handleTutorialClose : undefined}
+      />
 
       {/* Zoom control */}
       {settings.zoomFeature && (
