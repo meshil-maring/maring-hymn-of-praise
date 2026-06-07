@@ -8,6 +8,7 @@ import TypeSelect from "./TypeSelect";
 import SongLyrics from "./SongLyrics";
 import PageNavigate from "./PageNavigate";
 import ZoomButton from "../../component/ZoomButton";
+import { useSettings } from "../../context/SettingsContext";
 
 interface SongData {
   _id: string;
@@ -18,14 +19,12 @@ interface SongData {
 }
 
 const SongMain = () => {
+  const { settings } = useSettings();
   const [songData, setSongData] = useState<SongData | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [touchX, setTouchX] = useState<number | null>(null);
   const [translateX, setTranslateX] = useState(0);
-  const [fontSize, setFontSize] = useState<number>(() => {
-    const saved = localStorage.getItem("fontSize");
-    return saved ? Number(saved) : 14;
-  });
+  const [fontSize, setFontSize] = useState<number>(settings.defaultFontSize);
 
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -51,10 +50,6 @@ const SongMain = () => {
       .catch(console.error);
   }, [songId]);
 
-  // Save font size whenever it changes
-  useEffect(() => {
-    localStorage.setItem("fontSize", String(fontSize));
-  }, [fontSize]);
 
   // Back button handling
   useEffect(() => {
@@ -122,7 +117,9 @@ const SongMain = () => {
       {isSearching && <Search searchClickHandler={handleSearchClose} />}
 
       {/* Zoom control */}
-      <ZoomButton fontSize={fontSize} onFontSizeChange={setFontSize} />
+      {settings.zoomFeature && (
+        <ZoomButton fontSize={fontSize} onFontSizeChange={setFontSize} />
+      )}
 
       {/* Search icon with swipe animation */}
       <aside

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import PlusIcon from "../assets/icons/plus";
 import MinusIcon from "../assets/icons/minus";
 
@@ -13,13 +13,13 @@ const ZoomButton: React.FC<ZoomButtonProps> = ({
 }) => {
   const [size, setSize] = useState(fontSize);
 
-  useEffect(() => {
-    localStorage.setItem("fontSize", String(size));
-    onFontSizeChange(size);
-  }, [size, onFontSizeChange]);
+  const applySize = (next: number) => {
+    setSize(next);
+    onFontSizeChange(next);
+  };
 
-  const increaseSize = () => setSize((prev) => Math.min(prev + 1, 24));
-  const decreaseSize = () => setSize((prev) => Math.max(prev - 1, 8));
+  const increaseSize = () => applySize(Math.min(size + 1, 24));
+  const decreaseSize = () => applySize(Math.max(size - 1, 8));
 
   return (
     <div className="fixed right-2 top-1/3 bg-black/20 flex flex-col gap-1 justify-center items-center rounded-full p-1 py-1.5">

@@ -5,6 +5,10 @@ const list = {
   alphabet: "Alphabetical",
 };
 
+interface TopicalItem {
+  category: string;
+}
+
 interface CategoryProps {
   activeHandler: (params: { id: string | number }) => void;
 }
@@ -12,12 +16,8 @@ interface CategoryProps {
 const Category = ({ activeHandler }: CategoryProps) => {
   const [active, setActive] = useState<string>("Numerical");
   const [topicalActive, setTopicalActive] = useState<boolean>(true);
-
-  interface TopicalItem {
-    category: string;
-    // add other properties if needed
-  }
-  const [topicalData, setTopicalData] = useState<TopicalItem[]>();
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [topicalData, setTopicalData] = useState<TopicalItem[]>([]);
 
   useEffect(() => {
     fetch("./topical_index.json")
@@ -27,22 +27,26 @@ const Category = ({ activeHandler }: CategoryProps) => {
 
   const clickHandler = (id: string) => {
     setActive(id);
+    setActiveCategory(null);
     activeHandler({ id });
+  };
+
+  const categoryClickHandler = (category: string) => {
+    setActiveCategory(category);
+    activeHandler({ id: category });
   };
 
   const TopicalIndexHandler = () => {
     setTopicalActive(!topicalActive);
   };
 
-  // Rendring the data
-  // Rendering Order Fomate
   const RenderingOrderFormate = () => (
     <div className="flex gap-2 p-2 items-center">
       {Object.values(list).map((item) => (
         <button
           key={item}
           onClick={() => clickHandler(item)}
-          className={`px-4 py-2 text-[12px]  rounded-full text-md font-medium transition-all duration-300 h-9 ${
+          className={`px-4 py-2 text-[12px] rounded-full text-md font-medium transition-all duration-300 h-9 ${
             active === item
               ? "bg-active text-white shadow"
               : "bg-gray-200 text-gray-600 hover:bg-gray-300 shadow-"
@@ -61,7 +65,6 @@ const Category = ({ activeHandler }: CategoryProps) => {
     </div>
   );
 
-  // Rendering Topical Index
   const RenderingTopicalIndex = () => (
     <div className="flex bg-alpha py-1 m-1 w-full justify-start gap-2 rounded-full shadow-inner text-[12px]">
       <button
@@ -72,10 +75,15 @@ const Category = ({ activeHandler }: CategoryProps) => {
       </button>
 
       <div className="w-full max-w-full overflow-x-auto scrollbar-hidden rounded-r-full">
-        <ul className="flex gap-2 min-w-max p-2 cursor-pointer">
-          {topicalData?.map((item, key: number) => (
+        <ul className="flex gap-2 min-w-max p-2">
+          {topicalData.map((item, key: number) => (
             <li
-              className="px-2 bg-gray-200 rounded-full py-1 text-[12px]"
+              onClick={() => categoryClickHandler(item.category)}
+              className={`px-2 rounded-full py-1 text-[12px] cursor-pointer capitalize transition-colors duration-200 ${
+                activeCategory === item.category
+                  ? "bg-active text-white"
+                  : "bg-gray-200 hover:bg-gray-300"
+              }`}
               key={key}
             >
               {item.category}
