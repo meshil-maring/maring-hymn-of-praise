@@ -19,28 +19,28 @@ const BackIcon = () => (
 
 const Login = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
-  const [formData, setFormData] = useState({ email: "", password: "" });
+  const { sendOtp } = useAuth();
+  const [email, setEmail] = useState("");
   const [error, setError] = useState("");
-  const [touched, setTouched] = useState({ email: false, password: false });
+  const [loading, setLoading] = useState(false);
 
-  const inputHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-    setTouched({ ...touched, [e.target.name]: true });
-    setError("");
-  };
+  const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-  const formHandler = (e: React.FormEvent) => {
+  const formHandler = async (e: React.FormEvent) => {
     e.preventDefault();
-    const success = login(formData.email, formData.password);
-    if (success) {
-      navigate(-1);
-    } else {
-      setError("Invalid email or password.");
-    }
-  };
+    if (!isValid) return;
 
-  const isValid = formData.email.length > 0 && formData.password.length > 0;
+    setLoading(true);
+    const { error } = await sendOtp(email);
+    setLoading(false);
+
+    if (error) {
+      setError(error);
+      return;
+    }
+
+    navigate("/verification", { state: { email } });
+  };
 
   return (
     <div className="min-h-screen bg-bg-light flex flex-col">
@@ -57,48 +57,42 @@ const Login = () => {
         <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm p-8 flex flex-col gap-5">
           <div className="flex flex-col gap-1">
             <h1 className="text-xl font-semibold text-primary">Welcome back</h1>
-            <p className="text-xs text-gray-500">Log in to your account</p>
+            <p className="text-xs text-gray-500">
+              Enter your email to receive a login code
+            </p>
           </div>
 
           <form className="flex flex-col gap-4" onSubmit={formHandler}>
             <div className="flex flex-col gap-1">
               <label className="text-xs font-medium text-gray-600">Email</label>
               <input
-                onChange={inputHandler}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setError("");
+                }}
                 className="bg-bg-white2 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-950/30 transition"
-                value={formData.email}
+                value={email}
                 type="email"
-                name="email"
                 placeholder="Enter your email"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-gray-600">Password</label>
-              <input
-                onChange={inputHandler}
-                className="bg-bg-white2 rounded-lg px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-950/30 transition"
-                value={formData.password}
-                type="password"
-                name="password"
-                placeholder="Enter your password"
-              />
-            </div>
-
             {error && (
-              <span className="text-[11px] text-red-500 text-center">{error}</span>
+              <span className="text-[11px] text-red-500 text-center">
+                {error}
+              </span>
             )}
 
             <button
               type="submit"
-              disabled={!isValid}
+              disabled={!isValid || loading}
               className={`p-3 text-center w-full rounded-sm font-medium text-sm transition-colors ${
-                isValid
+                isValid && !loading
                   ? "bg-blue-950 text-white hover:bg-blue-900"
                   : "bg-blue-950/30 text-white cursor-not-allowed"
               }`}
             >
-              Log in
+              {loading ? "Sending..." : "Send Login Code"}
             </button>
           </form>
 

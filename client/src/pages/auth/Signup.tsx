@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 import Button from "./component/Button";
 import Label from "./component/Label";
@@ -21,52 +22,45 @@ const BackIcon = () => (
 
 const Signup = () => {
   const navigate = useNavigate();
+  const { sendOtp } = useAuth();
   const [formData, setFormData] = useState({ name: "", email: "" });
-
-  const formHandler = async (e: any) => {
-    e.preventDefault();
-
-    if (!validForm) return;
-
-    const res = await fetch(
-      "https://maring-hymn-of-praise-server.onrender.com/auth/send-otp",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      }
-    );
-
-    const data = await res.json();
-    console.log("Server response:", data);
-  };
-
-  const [firstTouch, setFirstTouch] = useState({
-    username: false,
-    email: false,
-  });
-
+  const [firstTouch, setFirstTouch] = useState({ username: false, email: false });
   const [validForm, setValidForm] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const inputHandler = (e: any) => {
+  const inputHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
-
     setFirstTouch({
       ...firstTouch,
       [e.target.name === "name" ? "username" : "email"]: true,
     });
+    setError("");
   };
 
   useEffect(() => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const isNameValid = formData.name.length >= 3;
-    const isEmailValid = emailRegex.test(formData.email);
-    setValidForm(isNameValid && isEmailValid);
+    setValidForm(formData.name.length >= 3 && emailRegex.test(formData.email));
   }, [formData]);
+
+  const formHandler = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validForm) return;
+
+    setLoading(true);
+    const { error } = await sendOtp(formData.email, formData.name);
+    setLoading(false);
+
+    if (error) {
+      setError(error);
+      return;
+    }
+
+    navigate("/verification", { state: { email: formData.email } });
+  };
 
   return (
     <div className="min-h-screen bg-bg-light flex flex-col">
-      {/* header bar */}
       <div className="flex items-center px-4 py-3 bg-bg-white2">
         <button
           onClick={() => navigate(-1)}
@@ -76,20 +70,16 @@ const Signup = () => {
         </button>
       </div>
 
-      {/* card */}
       <div className="flex flex-1 items-center justify-center px-6">
         <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm p-8 flex flex-col gap-5">
           <div className="flex flex-col gap-1">
             <h1 className="text-xl font-semibold text-primary">
               Create account
             </h1>
-            <p className="text-xs text-gray-500">
-              Join Maring Hymn of Praise
-            </p>
+            <p className="text-xs text-gray-500">Join Maring Hymn of Praise</p>
           </div>
 
           <form className="flex flex-col gap-4" onSubmit={formHandler}>
-            {/* username */}
             <div className="flex flex-col gap-1">
               <Label title="User name" />
               <input
@@ -107,7 +97,6 @@ const Signup = () => {
               )}
             </div>
 
-            {/* email */}
             <div className="flex flex-col gap-1">
               <Label title="Email" />
               <input
@@ -126,7 +115,13 @@ const Signup = () => {
                 )}
             </div>
 
-            <Button title="Send OTP" valid={validForm} />
+            {error && (
+              <span className="text-[11px] text-red-500 text-center">
+                {error}
+              </span>
+            )}
+
+            <Button title={loading ? "Sending..." : "Send OTP"} valid={validForm && !loading} />
           </form>
 
           <p className="text-xs text-center text-gray-500">

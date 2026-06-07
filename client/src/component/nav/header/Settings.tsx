@@ -50,7 +50,7 @@ const Settings = ({ onClose }: { onClose: () => void }) => {
       onClick={onClose}
     >
       <div
-        className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl max-h-[85vh] overflow-y-auto"
+        className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl max-h-[85dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-center pt-3 pb-1">
@@ -67,7 +67,7 @@ const Settings = ({ onClose }: { onClose: () => void }) => {
           </button>
         </div>
 
-        <div className="px-5 pb-10">
+        <div className="px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
           <SettingRow
             label="Search History"
             description="Remember and show recent searches"

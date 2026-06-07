@@ -1,13 +1,15 @@
-const Song = require("../model/song");
+const supabase = require("../lib/supabase");
 
 exports.song = async (req, res) => {
   const songId = parseInt(req.params.id);
 
-  try {
-    const data = await Song.findOne({ id: songId });
+  const { data, error } = await supabase
+    .from("songs")
+    .select("*")
+    .eq("id", songId)
+    .single();
 
-    res.json(data);
-  } catch (err) {
-    console.log(err);
-  }
+  if (error) return res.status(404).json({ error: error.message });
+
+  res.json(data);
 };
