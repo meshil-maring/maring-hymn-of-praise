@@ -25,17 +25,33 @@ const Navigation = ({ id, title }: any) => {
 
   const navigatePage = (value: string) => {
     if (value === "edit") navigate(`/song/edit/${numericId}`);
-    if (value === "report") navigate(`/song/report/${numericId}`);
+    if (value === "report") navigate(`/contribute/submit?songId=${numericId}`);
   };
 
-  const shareHandling = () => {
-    console.log("share");
+  const [copied, setCopied] = useState(false);
+
+  const shareHandling = async () => {
+    const url = `${window.location.origin}/song/${numericId}`;
+    const shareData = { title: `${numericId}. ${title}`, text: `Maring Hymn #${numericId}: ${title}`, url };
+    if (navigator.share) {
+      try { await navigator.share(shareData); } catch {}
+    } else {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+    closeNavHandler();
   };
 
   return (
     <nav className="flex w-full justify-between p-4 bg-bg-alpha shadow relative">
+      {copied && (
+        <div className="absolute top-14 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-3 py-1.5 rounded-full z-30 whitespace-nowrap">
+          Link copied!
+        </div>
+      )}
       <button onClick={navigateHomeHandler}>
-        <BackIcon fill="black" />
+        <BackIcon fill="currentColor" />
       </button>
 
       <div className="flex gap-1 text-sm font-bold text-center mx-4">
@@ -44,7 +60,7 @@ const Navigation = ({ id, title }: any) => {
       </div>
 
       <button onClick={toggleNavHandler}>
-        <MenuIcon fill="black" />
+        <MenuIcon fill="currentColor" />
       </button>
 
       {openNav && (

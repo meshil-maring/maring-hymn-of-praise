@@ -72,7 +72,7 @@ const SongLyrics: React.FC<SongLyricsProps> = ({ fontSize, song }) => {
           aria-label={`Play key ${song.key}`}
           className={`transition-opacity ${isPlaying ? "opacity-40" : "opacity-100"}`}
         >
-          <PlayIcon fill={isPlaying ? "gray" : "black"} size={18} />
+          <PlayIcon fill="currentColor" size={18} />
         </button>
         <p className="font-bold">Key: {song.key}</p>
       </div>

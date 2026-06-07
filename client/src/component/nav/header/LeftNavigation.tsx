@@ -124,7 +124,7 @@ const LeftNavigation = ({ navigateHandler }: any) => {
     <>
       <div
         onClick={navigateHandler}
-        className="w-full absolute z-80 h-full top-0 left-0 bg-[#fffa]"
+        className="w-full absolute z-80 h-full top-0 left-0 bg-black/30"
       >
         <div
           className="w-3/4 bg-bg-white2 h-full pt-5 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col justify-between"
@@ -140,11 +140,11 @@ const LeftNavigation = ({ navigateHandler }: any) => {
                 <div className="flex items-center gap-3 px-3 py-3 bg-blue-950/5 rounded-xl mb-2">
                   <div className="w-9 h-9 rounded-full bg-blue-950/10 flex items-center justify-center flex-none">
                     <span className="text-xs font-bold text-blue-950">
-                      {initials(user.name)}
+                      {initials(user.user_metadata?.name ?? user.email ?? "?")}
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-blue-950 truncate">{user.name}</p>
+                    <p className="text-sm font-semibold text-blue-950 truncate">{user.user_metadata?.name ?? user.email}</p>
                     <p className="text-[11px] text-gray-400 truncate">{user.email}</p>
                   </div>
                 </div>

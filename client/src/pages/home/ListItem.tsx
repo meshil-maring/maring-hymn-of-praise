@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
 import StarIcon from "../../assets/icons/star";
-import { COLORS } from "../../constants/color";
 
 type ListItemProps = {
   title: string;
@@ -28,7 +27,7 @@ const ListItem = ({
     <motion.li
       className="flex justify-between pr-4 py-2 z-0"
       style={{
-        backgroundColor: `${even ? COLORS.bgAlpha : "transparent"}`,
+        backgroundColor: even ? "var(--color-bg-alpha)" : "transparent",
       }}
       whileHover={{ x: 4, backgroundColor: "#ffd70022" }}
       whileTap={{ scale: 0.98 }}
@@ -55,7 +54,7 @@ const ListItem = ({
         whileTap={{ scale: 1.4, rotate: 20 }}
         transition={{ type: "spring", stiffness: 500, damping: 15 }}
       >
-        <StarIcon fill={isBookmark ? "black" : "transparent"} />
+        <StarIcon fill={isBookmark ? "currentColor" : "transparent"} />
       </motion.button>
     </motion.li>
   );

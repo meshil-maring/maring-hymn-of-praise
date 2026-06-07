@@ -17,6 +17,7 @@ interface SongData {
   title: string;
   key: string;
   sections: any;
+  image?: string;
 }
 
 const SongMain = () => {
@@ -26,6 +27,7 @@ const SongMain = () => {
   const [touchX, setTouchX] = useState<number | null>(null);
   const [translateX, setTranslateX] = useState(0);
   const [fontSize, setFontSize] = useState<number>(settings.defaultFontSize);
+  const [activeType, setActiveType] = useState<"song" | "tune">("song");
 
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -41,6 +43,18 @@ const SongMain = () => {
     setSearchParams({}, { replace: true });
   };
 
+  // Track recently viewed
+  useEffect(() => {
+    if (!songId) return;
+    const RV_KEY = "recentlyViewed";
+    const existing: { id: number; title: string; viewedAt: number }[] = JSON.parse(
+      localStorage.getItem(RV_KEY) || "[]"
+    );
+    const filtered = existing.filter((r) => r.id !== songId);
+    const updated = [{ id: songId, title: "", viewedAt: Date.now() }, ...filtered].slice(0, 10);
+    localStorage.setItem(RV_KEY, JSON.stringify(updated));
+  }, [songId]);
+
   // Load song data
   useEffect(() => {
     const saved = localStorage.getItem("songData");
@@ -50,14 +64,33 @@ const SongMain = () => {
       const found = allSongs.find((item: any) => item.id === songId);
       if (found) {
         setSongData(found);
-        return;
+        // Update recently viewed title
+        const RV_KEY = "recentlyViewed";
+        const existing: { id: number; title: string; viewedAt: number }[] = JSON.parse(
+          localStorage.getItem(RV_KEY) || "[]"
+        );
+        localStorage.setItem(
+          RV_KEY,
+          JSON.stringify(existing.map((r) => (r.id === songId ? { ...r, title: found.title } : r)))
+        );
       }
     }
 
-    // If not found in localStorage → fetch from API
+    // Always fetch fresh data so image and other updates are reflected
     fetch(`https://maring-hymn-of-praise-server.onrender.com/song/${songId}`)
       .then((res) => res.json())
-      .then((data) => setSongData(data))
+      .then((data) => {
+        setSongData(data);
+        // Update recently viewed with fresh title
+        const RV_KEY = "recentlyViewed";
+        const existing: { id: number; title: string; viewedAt: number }[] = JSON.parse(
+          localStorage.getItem(RV_KEY) || "[]"
+        );
+        localStorage.setItem(
+          RV_KEY,
+          JSON.stringify(existing.map((r) => (r.id === songId ? { ...r, title: data.title } : r)))
+        );
+      })
       .catch(console.error);
   }, [songId]);
 
@@ -104,16 +137,32 @@ const SongMain = () => {
       style={{ height: "calc(var(--vh) * 100)" }}
     >
       <Navigation id={songId} title={songData.title} />
-      <TypeSelect />
+      <TypeSelect active={activeType} onChange={setActiveType} />
 
-      {/* Lyrics */}
-      <SongLyrics
-        fontSize={fontSize}
-        song={{
-          key: songData.key,
-          sections: songData.sections,
-        }}
-      />
+      {/* Lyrics or Tune image */}
+      {activeType === "song" ? (
+        <SongLyrics
+          fontSize={fontSize}
+          song={{
+            key: songData.key,
+            sections: songData.sections,
+          }}
+        />
+      ) : (
+        <div className="flex-1 overflow-auto flex items-start justify-center p-4">
+          {songData.image ? (
+            <img
+              src={songData.image}
+              alt={`Tune for ${songData.title}`}
+              className="max-w-full rounded-lg shadow"
+            />
+          ) : (
+            <p className="text-gray-400 mt-20 text-center">
+              No tune image available for this song.
+            </p>
+          )}
+        </div>
+      )}
 
       <PageNavigate />
 

@@ -135,7 +135,7 @@ const ListView = ({ listType }: { listType: string }) => {
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex-1 bg-white relative z-10 py-4 mt-2 rounded-t-2xl h-full overflow-y-auto scrollbar-hidden shadow-sm"
+        className="flex-1 bg-white relative z-10 py-4 mt-2 rounded-t-2xl h-full overflow-y-auto scrollbar-hidden"
       >
         <ul style={{ height: totalHeight, position: "relative" }}>
           <div style={{ paddingTop }}>

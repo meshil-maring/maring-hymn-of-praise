@@ -49,7 +49,7 @@ const Category = ({ activeHandler }: CategoryProps) => {
           className={`px-4 py-2 text-[12px] rounded-full text-md font-medium transition-all duration-300 h-9 ${
             active === item
               ? "bg-active text-white shadow"
-              : "bg-gray-200 text-gray-600 hover:bg-gray-300 shadow-"
+              : "bg-bg-white2 text-gray-600 hover:bg-gray-200"
           }`}
         >
           {item}
@@ -58,7 +58,7 @@ const Category = ({ activeHandler }: CategoryProps) => {
 
       <button
         onClick={TopicalIndexHandler}
-        className="bg-gray-200 text-[12px] rounded-full h-9 px-4 py-2 text-nowrap"
+        className="bg-bg-white2 text-[12px] rounded-full h-9 px-4 py-2 text-nowrap text-gray-600"
       >
         Topical Index
       </button>
@@ -82,7 +82,7 @@ const Category = ({ activeHandler }: CategoryProps) => {
               className={`px-2 rounded-full py-1 text-[12px] cursor-pointer capitalize transition-colors duration-200 ${
                 activeCategory === item.category
                   ? "bg-active text-white"
-                  : "bg-gray-200 hover:bg-gray-300"
+                  : "bg-bg-white2 text-gray-600 hover:bg-gray-200"
               }`}
               key={key}
             >

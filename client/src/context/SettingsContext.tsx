@@ -4,16 +4,20 @@ export interface AppSettings {
   searchHistory: boolean;
   groupSelection: boolean;
   zoomFeature: boolean;
+  dailyHymn: boolean;
   defaultFontSize: number;
   searchDefaultType: "text" | "number";
+  theme: "light" | "dark";
 }
 
 const defaults: AppSettings = {
   searchHistory: true,
   groupSelection: true,
   zoomFeature: true,
+  dailyHymn: true,
   defaultFontSize: 14,
   searchDefaultType: "text",
+  theme: "light",
 };
 
 const STORAGE_KEY = "appSettings";
@@ -38,6 +42,16 @@ const SettingsContext = createContext<SettingsContextType>({
 
 export const SettingsProvider = ({ children }: { children: React.ReactNode }) => {
   const [settings, setSettings] = useState<AppSettings>(loadSettings);
+
+  // Apply / remove .dark class on <html>
+  useEffect(() => {
+    const html = document.documentElement;
+    if (settings.theme === "dark") {
+      html.classList.add("dark");
+    } else {
+      html.classList.remove("dark");
+    }
+  }, [settings.theme]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));

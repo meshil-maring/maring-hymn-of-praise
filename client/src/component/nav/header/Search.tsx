@@ -9,6 +9,7 @@ import { useSettings } from "../../../context/SettingsContext";
 
 const HISTORY_KEY = "searchHistory";
 const MAX_HISTORY = 8;
+const RV_KEY = "recentlyViewed";
 
 const Search = ({ searchClickHandler }: any) => {
   const { settings } = useSettings();
@@ -23,6 +24,9 @@ const Search = ({ searchClickHandler }: any) => {
     }
   });
   const [indexData, setIndexData] = useState<{ id: string; title: string }[]>([]);
+  const [recentlyViewed] = useState<{ id: number; title: string }[]>(() => {
+    try { return JSON.parse(localStorage.getItem(RV_KEY) || "[]"); } catch { return []; }
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -160,6 +164,35 @@ const Search = ({ searchClickHandler }: any) => {
           </div>
         );
       }
+      if (recentlyViewed.filter((r) => r.title).length > 0) {
+        return (
+          <div className="mt-4">
+            <p className="text-xs text-gray-400 font-medium mb-2">Recently Viewed</p>
+            <ul className="flex flex-col gap-1">
+              {recentlyViewed.filter((r) => r.title).slice(0, 5).map((item, i) => (
+                <li key={i}>
+                  <button
+                    onClick={() => navigateSong(item.id)}
+                    className="flex items-center gap-3 w-full py-2 text-left"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 flex-none">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span className="bg-yellow h-6 w-6 flex justify-center items-center rounded-full text-xs font-bold flex-none">
+                      {String(item.id).padStart(3, "0")}
+                    </span>
+                    <span className="text-sm text-gray-700 truncate">{item.title}</span>
+                  </button>
+                  {i < Math.min(recentlyViewed.filter((r) => r.title).length, 5) - 1 && (
+                    <hr className="w-full border-gray-100" />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      }
+
       return null;
     }
 

@@ -6,6 +6,7 @@ import Verification from "../pages/auth/Verification";
 import Song from "../pages/song/SongMain";
 import EditSong from "../pages/song/EditSong";
 import ContributeHistory from "../pages/contribute/ContributeHistory";
+import ContributeSubmit from "../pages/contribute/ContributeSubmit";
 import Updates from "../pages/updates/Updates";
 import Contributors from "../pages/contributors/Contributors";
 import AdminLogin from "../pages/admin/AdminLogin";
@@ -25,6 +26,7 @@ function MainRoutes() {
       <Route path="/song/:id" element={<Song />} />
       <Route path="/song/edit/:id" element={<EditSong />} />
       <Route path="/contribute" element={<ContributeHistory />} />
+      <Route path="/contribute/submit" element={<ContributeSubmit />} />
       <Route path="/updates" element={<Updates />} />
       <Route path="/contributors" element={<Contributors />} />
 

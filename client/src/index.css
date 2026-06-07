@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --vh: 100%;
 }
@@ -19,13 +21,49 @@ body {
   --color-yellow: #ffd700;
 }
 
+/* Dark mode overrides — iOS-inspired palette */
+.dark {
+  color-scheme: dark;
+  --color-bg-light: #000000;
+  --color-bg-alpha: rgba(255, 255, 255, 0.05);
+  --color-bg-white2: #1c1c1e;
+  --color-primary: #f2f2f7;
+  --color-active: #3a3a3c;
+  --color-yellow: #c8960c;
+}
+
+.dark .bg-white        { background-color: #1c1c1e; }
+.dark .bg-gray-50      { background-color: #141414; }
+.dark .bg-gray-100     { background-color: #2c2c2e; }
+.dark .bg-gray-200     { background-color: #3a3a3c; }
+.dark .hover\:bg-gray-50:hover   { background-color: #141414; }
+.dark .hover\:bg-gray-100:hover  { background-color: #2c2c2e; }
+.dark .hover\:bg-gray-200:hover  { background-color: #48484a; }
+.dark .hover\:bg-black\/10:hover { background-color: rgba(255,255,255,0.08); }
+
+.dark .text-gray-900   { color: #f2f2f7; }
+.dark .text-gray-800   { color: #e5e5ea; }
+.dark .text-gray-700   { color: #c7c7cc; }
+.dark .text-gray-600   { color: #aeaeb2; }
+.dark .text-gray-500   { color: #8e8e93; }
+.dark .text-gray-400   { color: #636366; }
+
+.dark .border-gray-100 { border-color: #2c2c2e; }
+.dark .border-b        { border-color: #2c2c2e; }
+
+/* Default text color for unclassed elements */
+.dark body { color: #f2f2f7; }
+
+/* Zoom button exceptions — keep them visible on dark background */
+.dark .zoom-btn { background-color: rgba(255, 255, 255, 0.18) !important; }
+
 @layer utilities {
   .scrollbar-hidden::-webkit-scrollbar {
-    display: none; /* Chrome, Safari */
+    display: none;
   }
   .scrollbar-hidden {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 

@@ -37,18 +37,24 @@ const AdminLogin = () => {
     setLoading(true);
     setError("");
 
-    // UI-only: simulate auth delay
-    await new Promise((r) => setTimeout(r, 700));
-
-    // Placeholder check — replace with real API call
-    if (username === "admin" && password === "admin123") {
-      sessionStorage.setItem("admin_session", "true");
-      navigate("/admin");
-    } else {
-      setError("Invalid username or password.");
+    try {
+      const res = await fetch("https://maring-hymn-of-praise-server.onrender.com/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (res.ok && data.token) {
+        sessionStorage.setItem("admin_session", data.token);
+        navigate("/admin");
+      } else {
+        setError(data.error || "Invalid username or password.");
+      }
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (

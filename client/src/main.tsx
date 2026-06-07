@@ -8,6 +8,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import MainRoutes from "./routes/main-routes";
+import CloudBookmarkSync from "./component/CloudBookmarkSync";
 import { setRealVH } from "./utils/setViewportHeight";
 
 const container = document.getElementById("root");
@@ -31,6 +32,7 @@ root.render(
       <AuthProvider>
         <SettingsProvider>
           <BookmarkProvider>
+            <CloudBookmarkSync />
             <MainRoutes />
           </BookmarkProvider>
         </SettingsProvider>
