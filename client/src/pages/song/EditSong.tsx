@@ -28,7 +28,7 @@ const EditSong = () => {
   useEffect(() => {
     if (!id) return;
 
-    fetch(`https://maring-hymn-of-praise-server.onrender.com/song/${id}`)
+    fetch(`${import.meta.env.VITE_SERVER_URL}/song/${id}`)
       .then((res) => res.json())
       .then((data) => {
         setSong(data);
@@ -42,7 +42,7 @@ const EditSong = () => {
 
       <nav className="text-xl  justify-between flex text-center font-bold p-4">
         <button onClick={() => navigate(`/song/${id}`)} className="text-sm">
-          <Back fill="black" />
+          <Back fill="currentColor" />
         </button>
         <p className="text-sm">
           {song?.id}. {song?.title}
@@ -80,7 +80,7 @@ const EditSong = () => {
                       setSong(newSong);
                     }}
                     value={line}
-                    className="border p-1 m-1 w-full"
+                    className="border p-1 m-1 w-full bg-bg-white2 text-primary rounded outline-none focus:ring-2 focus:ring-blue-950/30"
                   />
                 ))}
               </li>

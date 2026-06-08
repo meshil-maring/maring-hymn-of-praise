@@ -47,7 +47,7 @@ const AdminSongEdit = () => {
       return;
     }
     // UI-only: load dummy data; replace fetch with real API
-    fetch(`https://maring-hymn-of-praise-server.onrender.com/song/${id}`)
+    fetch(`${import.meta.env.VITE_SERVER_URL}/song/${id}`)
       .then((r) => r.json())
       .then((data) => setSong(data))
       .catch(() => setSong({ ...DUMMY_SONG, id: Number(id), title: `Song ${id}` }));

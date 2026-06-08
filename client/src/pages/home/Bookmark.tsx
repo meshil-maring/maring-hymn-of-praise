@@ -63,7 +63,7 @@ const Bookmark = ({ bookmark }: any) => {
     <div className="bg-white flex justify-start h-screen w-full absolute top-0 right-0 z-30 text-yellow flex-col">
       <nav className="bg-bg-light flex p-3 w-full">
         <button onClick={() => bookmark()}>
-          <Back fill="black" />
+          <Back fill="currentColor" />
         </button>
         <p className="text-center w-full text-active">My Bookmark</p>
         <p className="text-transparent font-black">.</p>

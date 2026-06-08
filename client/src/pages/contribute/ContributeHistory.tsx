@@ -40,7 +40,7 @@ const ContributeHistory = () => {
 
   useEffect(() => {
     if (!user) { setLoading(false); return; }
-    fetch(`https://maring-hymn-of-praise-server.onrender.com/contribute/user/${user.id}`)
+    fetch(`${import.meta.env.VITE_SERVER_URL}/contribute/user/${user.id}`)
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data)) setHistory(data);

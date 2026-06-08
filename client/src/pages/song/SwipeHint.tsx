@@ -100,7 +100,7 @@ const SwipeHint = ({ open: controlledOpen, onClose }: SwipeHintProps = {}) => {
           />
           <div
             className="swipe-demo rounded-full p-3 shadow-xl"
-            style={{ background: "#1f1f1f" }}
+            style={{ background: "var(--color-active)" }}
           >
             <SearchIcon size={28} stroke="white" />
           </div>
@@ -113,12 +113,12 @@ const SwipeHint = ({ open: controlledOpen, onClose }: SwipeHintProps = {}) => {
         >
           <div
             className="rounded-2xl px-6 py-4 text-center shadow-2xl"
-            style={{ background: "#fff", maxWidth: "220px" }}
+            style={{ background: "var(--color-bg-white2)", maxWidth: "220px" }}
           >
-            <p className="font-bold text-sm" style={{ color: "#1f1f1f" }}>
+            <p className="font-bold text-sm" style={{ color: "var(--color-primary)" }}>
               Swipe to Search
             </p>
-            <p className="text-xs mt-1" style={{ color: "#666" }}>
+            <p className="text-xs mt-1 text-gray-500">
               Drag from the left edge to open the search panel
             </p>
           </div>
@@ -129,7 +129,7 @@ const SwipeHint = ({ open: controlledOpen, onClose }: SwipeHintProps = {}) => {
               dismiss();
             }}
             className="mt-3 rounded-full px-8 py-2.5 text-sm font-semibold shadow-lg"
-            style={{ background: "#1f1f1f", color: "#fff" }}
+            style={{ background: "var(--color-active)", color: "#fff" }}
           >
             Got it
           </button>

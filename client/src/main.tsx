@@ -2,6 +2,7 @@ import "./registerSW";
 import { BookmarkProvider } from "./context/BookmarkContext";
 import { SettingsProvider } from "./context/SettingsContext";
 import { AuthProvider } from "./context/AuthContext";
+import { WorshipSetProvider } from "./context/WorshipSetContext";
 
 // main.tsx
 import React from "react";
@@ -32,8 +33,10 @@ root.render(
       <AuthProvider>
         <SettingsProvider>
           <BookmarkProvider>
-            <CloudBookmarkSync />
-            <MainRoutes />
+            <WorshipSetProvider>
+              <CloudBookmarkSync />
+              <MainRoutes />
+            </WorshipSetProvider>
           </BookmarkProvider>
         </SettingsProvider>
       </AuthProvider>

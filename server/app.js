@@ -1,16 +1,20 @@
+const dotenv = require("dotenv");
+dotenv.config();
+
 const express = require("express");
 const cors = require("cors");
-const dotenv = require("dotenv");
+const path = require("path");
 
 const mainRoutes = require("./routes/main-routes");
-
-dotenv.config();
 
 const app = express();
 const port = process.env.PORT;
 
 app.use(cors());
 app.use(express.json());
+
+// Serve tune images from the Tune/ directory
+app.use("/tunes", express.static(path.join(__dirname, "Tune")));
 
 app.use("/", mainRoutes);
 

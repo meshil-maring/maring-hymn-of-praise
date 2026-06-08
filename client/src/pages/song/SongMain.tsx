@@ -9,6 +9,7 @@ import SongLyrics from "./SongLyrics";
 import PageNavigate from "./PageNavigate";
 import ZoomButton from "../../component/ZoomButton";
 import SwipeHint from "./SwipeHint";
+import SetNavBar from "./SetNavBar";
 import { useSettings } from "../../context/SettingsContext";
 
 interface SongData {
@@ -28,6 +29,9 @@ const SongMain = () => {
   const [translateX, setTranslateX] = useState(0);
   const [fontSize, setFontSize] = useState<number>(settings.defaultFontSize);
   const [activeType, setActiveType] = useState<"song" | "tune">("song");
+  const [tuneImages, setTuneImages] = useState<string[]>([]);
+  const [tuneLoading, setTuneLoading] = useState(false);
+  const [tunePage, setTunePage] = useState(0);
 
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -77,7 +81,7 @@ const SongMain = () => {
     }
 
     // Always fetch fresh data so image and other updates are reflected
-    fetch(`https://maring-hymn-of-praise-server.onrender.com/song/${songId}`)
+    fetch(`${import.meta.env.VITE_SERVER_URL}/song/${songId}`)
       .then((res) => res.json())
       .then((data) => {
         setSongData(data);
@@ -94,6 +98,17 @@ const SongMain = () => {
       .catch(console.error);
   }, [songId]);
 
+  // Fetch tune images whenever the song or tab changes to "tune"
+  useEffect(() => {
+    if (activeType !== "tune") return;
+    setTuneLoading(true);
+    setTunePage(0);
+    fetch(`${import.meta.env.VITE_SERVER_URL}/song/${songId}/tune`)
+      .then((res) => res.json())
+      .then((data) => setTuneImages(data.images ?? []))
+      .catch(() => setTuneImages([]))
+      .finally(() => setTuneLoading(false));
+  }, [songId, activeType]);
 
   // Back button handling
   useEffect(() => {
@@ -123,6 +138,26 @@ const SongMain = () => {
 
   const handleSearchClose = () => setIsSearching(false);
 
+  const handleCopyLyrics = async (): Promise<boolean> => {
+    if (!songData) return false;
+    let text = `#${songId} – ${songData.title}\nKey: ${songData.key}\n\n`;
+    let verseCount = 0;
+    for (const section of songData.sections) {
+      if (section.type === "verse") {
+        verseCount++;
+        text += `${verseCount}.\n${section.lines.join("\n")}\n\n`;
+      } else {
+        text += `Chorus:\n${section.lines.join("\n")}\n\n`;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text.trim());
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   if (!songData) {
     return (
       <div className="flex items-center justify-center h-screen text-lg font-semibold">
@@ -136,7 +171,7 @@ const SongMain = () => {
       className="flex flex-col h-screen justify-center relative scrollbar-hidden"
       style={{ height: "calc(var(--vh) * 100)" }}
     >
-      <Navigation id={songId} title={songData.title} />
+      <Navigation id={songId} title={songData.title} onCopyLyrics={handleCopyLyrics} />
       <TypeSelect active={activeType} onChange={setActiveType} />
 
       {/* Lyrics or Tune image */}
@@ -149,13 +184,38 @@ const SongMain = () => {
           }}
         />
       ) : (
-        <div className="flex-1 overflow-auto flex items-start justify-center p-4">
-          {songData.image ? (
-            <img
-              src={songData.image}
-              alt={`Tune for ${songData.title}`}
-              className="max-w-full rounded-lg shadow"
-            />
+        <div className="flex-1 overflow-auto flex flex-col items-center p-4 gap-3">
+          {tuneLoading ? (
+            <p className="text-gray-400 mt-20 text-center">Loading tune...</p>
+          ) : tuneImages.length > 0 ? (
+            <>
+              <img
+                src={tuneImages[tunePage]}
+                alt={`Tune for ${songData.title} page ${tunePage + 1}`}
+                className="max-w-full rounded-lg shadow"
+              />
+              {tuneImages.length > 1 && (
+                <div className="flex gap-3 items-center mt-2">
+                  <button
+                    onClick={() => setTunePage((p) => Math.max(0, p - 1))}
+                    disabled={tunePage === 0}
+                    className="px-4 py-1 rounded-lg bg-bg-white2 text-primary/60 disabled:opacity-30 text-sm"
+                  >
+                    Prev
+                  </button>
+                  <span className="text-primary/50 text-sm">
+                    {tunePage + 1} / {tuneImages.length}
+                  </span>
+                  <button
+                    onClick={() => setTunePage((p) => Math.min(tuneImages.length - 1, p + 1))}
+                    disabled={tunePage === tuneImages.length - 1}
+                    className="px-4 py-1 rounded-lg bg-bg-white2 text-primary/60 disabled:opacity-30 text-sm"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <p className="text-gray-400 mt-20 text-center">
               No tune image available for this song.
@@ -173,6 +233,8 @@ const SongMain = () => {
         onTouchEnd={endTouch}
         className="w-[20%] rounded-r-2xl h-[70%] fixed z-20 bottom-18 left-2"
       ></div>
+
+      <SetNavBar currentId={songId} />
 
       {isSearching && <Search searchClickHandler={handleSearchClose} />}
       <SwipeHint

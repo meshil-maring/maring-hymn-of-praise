@@ -34,7 +34,7 @@ const Home = () => {
     window.addEventListener("offline", handleOffline);
 
     isOnline &&
-      fetch("https://maring-hymn-of-praise-server.onrender.com/")
+      fetch(`${import.meta.env.VITE_SERVER_URL}/`)
         .then((res) => res.json())
         .then((data) => localStorage.setItem("songData", JSON.stringify(data)));
 

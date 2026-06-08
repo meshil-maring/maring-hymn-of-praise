@@ -38,7 +38,7 @@ const ListItem = ({
         className="flex  gap-4 items-center grow"
       >
         <motion.label
-          className="bg-yellow py-1 rounded-r-md w-10 text-center flex-none cursor-pointer"
+          className="bg-yellow py-1 rounded-r-md w-10 text-center flex-none cursor-pointer text-black"
           whileHover={{ scale: 1.1 }}
           transition={{ type: "spring", stiffness: 400, damping: 15 }}
         >

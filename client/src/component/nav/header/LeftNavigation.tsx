@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import Button from "./Button";
 import Settings from "./Settings";
+import RecentlyViewed from "../../../pages/home/RecentlyViewed";
+import WorshipSets from "../../../pages/home/WorshipSets";
 
 
 const GearIcon = () => (
@@ -57,6 +59,24 @@ const TrophyIcon = () => (
   </svg>
 );
 
+const ClockIcon = () => (
+  <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
+const PlaylistIcon = () => (
+  <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="8" y1="6" x2="21" y2="6" />
+    <line x1="8" y1="12" x2="21" y2="12" />
+    <line x1="8" y1="18" x2="21" y2="18" />
+    <line x1="3" y1="6" x2="3.01" y2="6" />
+    <line x1="3" y1="12" x2="3.01" y2="12" />
+    <line x1="3" y1="18" x2="3.01" y2="18" />
+  </svg>
+);
+
 const NEW_UPDATES_COUNT = 4;
 
 function initials(name: string) {
@@ -102,6 +122,8 @@ const NavButton = ({
 
 const LeftNavigation = ({ navigateHandler }: any) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [recentOpen, setRecentOpen] = useState(false);
+  const [setsOpen, setSetsOpen] = useState(false);
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
@@ -185,6 +207,18 @@ const LeftNavigation = ({ navigateHandler }: any) => {
                 icon={<TrophyIcon />}
                 label="Top Contributors"
               />
+
+              <NavButton
+                onClick={() => setRecentOpen(true)}
+                icon={<ClockIcon />}
+                label="Recently Viewed"
+              />
+
+              <NavButton
+                onClick={() => setSetsOpen(true)}
+                icon={<PlaylistIcon />}
+                label="Worship Sets"
+              />
             </div>
           </div>
 
@@ -201,6 +235,8 @@ const LeftNavigation = ({ navigateHandler }: any) => {
       </div>
 
       {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} />}
+      {recentOpen && <RecentlyViewed onClose={() => setRecentOpen(false)} />}
+      {setsOpen && <WorshipSets onClose={() => setSetsOpen(false)} />}
     </>
   );
 };

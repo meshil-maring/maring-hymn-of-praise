@@ -54,7 +54,7 @@ const ContributeSubmit = () => {
     setError("");
 
     try {
-      const res = await fetch("https://maring-hymn-of-praise-server.onrender.com/contribute", {
+      const res = await fetch(`${import.meta.env.VITE_SERVER_URL}/contribute`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
