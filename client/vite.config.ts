@@ -11,31 +11,42 @@ export default defineConfig({
       registerType: "autoUpdate", // automatically updates the service worker
       outDir: "dist",
       filename: "service-worker.js",
-      includeAssets: ["favicon.svg", "robots.txt", "apple-touch-icon.png"],
+      includeAssets: ["robots.txt", "dml-192x192.jpg", "dml-512x512.jpg"],
       manifest: {
         name: "Maring Hymn of Praise",
         short_name: "Maring Hymn",
         description:
           "Maring Hymn of Praise is a Progressive Web App designed to make accessing Maring Christian hymns easy and convenient. It allows users to read, search, and sing hymns directly from their devices — even without an internet connection. With a clean, user-friendly interface and offline support, it helps preserve and share the Maring community’s spiritual songs in a modern digital form.",
         theme_color: "#ffffff",
+        background_color: "#ffffff",
+        display: "standalone",
+        orientation: "portrait",
+        scope: "/",
+        start_url: "/",
+        lang: "en",
+        categories: ["music", "lifestyle", "education"],
         icons: [
           {
             src: "dml-192x192.jpg",
             sizes: "192x192",
-            type: "image/png",
+            type: "image/jpeg",
           },
           {
             src: "dml-512x512.jpg",
             sizes: "512x512",
-            type: "image/png",
+            type: "image/jpeg",
           },
           {
             src: "dml-512x512.jpg",
             sizes: "512x512",
-            type: "image/png",
+            type: "image/jpeg",
             purpose: "any maskable",
           },
         ],
+      },
+
+      devOptions: {
+        enabled: true,
       },
 
       workbox: {

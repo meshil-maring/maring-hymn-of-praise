@@ -1,28 +1,25 @@
-import { useState } from "react";
+interface Props {
+  active: "song" | "tune";
+  onChange: (type: "song" | "tune") => void;
+}
 
-const TypeSelect = () => {
-  const [songActive, setSongActive] = useState<boolean>(true);
-
-  const changeTypeHandler = (value: boolean) => {
-    setSongActive(value);
-  };
-
+const TypeSelect = ({ active, onChange }: Props) => {
   return (
     <div className="flex rounded-lg mx-auto bg-bg-alpha mt-2 justify-start shadow-inner">
       <button
         className={`${
-          songActive ? "rounded-l-lg bg-active text-white m-0.5" : ""
-        }  px-6 py-1`}
-        onClick={() => changeTypeHandler(true)}
+          active === "song" ? "rounded-l-lg bg-active text-white m-0.5" : "text-primary/60"
+        } px-6 py-1 text-sm font-medium transition-colors`}
+        onClick={() => onChange("song")}
       >
         Song
       </button>
 
       <button
         className={`${
-          songActive ? "" : "rounded-r-lg bg-active text-white m-0.5"
-        } px-6 py-1`}
-        onClick={() => changeTypeHandler(false)}
+          active === "tune" ? "rounded-r-lg bg-active text-white m-0.5" : "text-primary/60"
+        } px-6 py-1 text-sm font-medium transition-colors`}
+        onClick={() => onChange("tune")}
       >
         Tune
       </button>

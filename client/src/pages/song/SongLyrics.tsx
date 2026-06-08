@@ -1,4 +1,6 @@
+import { useState } from "react";
 import PlayIcon from "../../assets/icons/play";
+import { playKey } from "../../utils/keyPlayer";
 
 interface Section {
   type: "verse" | "chorus";
@@ -49,14 +51,29 @@ const displayLine = (sections: Section[], size?: number) => {
 };
 
 const SongLyrics: React.FC<SongLyricsProps> = ({ fontSize, song }) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+
   if (!song) {
     return <p className="text-center mt-5">Song not found.</p>;
   }
 
+  const handlePlayKey = () => {
+    if (isPlaying) return;
+    setIsPlaying(true);
+    playKey(song.key, 3000);
+    setTimeout(() => setIsPlaying(false), 3000);
+  };
+
   return (
     <div className="mt-2 mx-6 mr-10 flex flex-col min-h-0 transition-all duration-300">
       <div className="flex gap-2 items-center">
-        <PlayIcon fill="black" size={18} />
+        <button
+          onClick={handlePlayKey}
+          aria-label={`Play key ${song.key}`}
+          className={`transition-opacity ${isPlaying ? "opacity-40" : "opacity-100"}`}
+        >
+          <PlayIcon fill="currentColor" size={18} />
+        </button>
         <p className="font-bold">Key: {song.key}</p>
       </div>
 

@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --vh: 100%;
+}
+
+html,
+body {
+  overflow: hidden;
+}
+
 @theme {
   --color-bg-light: #f5f5f5;
   --color-bg-alpha: #eeeeee59;
@@ -10,13 +21,92 @@
   --color-yellow: #ffd700;
 }
 
+/* Dark mode overrides — iOS-inspired palette */
+.dark {
+  color-scheme: dark;
+  --color-bg-light: #000000;
+  --color-bg-alpha: rgba(255, 255, 255, 0.05);
+  --color-bg-white2: #1c1c1e;
+  --color-primary: #f2f2f7;
+  --color-active: #3a3a3c;
+  --color-yellow: #ffd700;
+}
+
+.dark .bg-white        { background-color: #1c1c1e; }
+.dark .bg-gray-50      { background-color: #141414; }
+.dark .bg-gray-100     { background-color: #2c2c2e; }
+.dark .bg-gray-200     { background-color: #3a3a3c; }
+.dark .hover\:bg-gray-50:hover   { background-color: #141414; }
+.dark .hover\:bg-gray-100:hover  { background-color: #2c2c2e; }
+.dark .hover\:bg-gray-200:hover  { background-color: #48484a; }
+.dark .hover\:bg-black\/10:hover { background-color: rgba(255,255,255,0.08); }
+
+.dark .text-gray-900   { color: #f2f2f7; }
+.dark .text-gray-800   { color: #e5e5ea; }
+.dark .text-gray-700   { color: #c7c7cc; }
+.dark .text-gray-600   { color: #aeaeb2; }
+.dark .text-gray-500   { color: #8e8e93; }
+.dark .text-gray-400   { color: #636366; }
+
+.dark .border-gray-100 { border-color: #2c2c2e; }
+.dark .border-b        { border-color: #2c2c2e; }
+
+/* Default text color for unclassed elements */
+.dark body { color: #f2f2f7; }
+
+/* Zoom button exceptions — keep them visible on dark background */
+.dark .zoom-btn { background-color: rgba(255, 255, 255, 0.18) !important; }
+
+/* Coloured badge backgrounds — use translucent tints in dark mode */
+.dark .bg-amber-50    { background-color: rgba(251,191,36,0.1); }
+.dark .bg-slate-50    { background-color: rgba(148,163,184,0.1); }
+.dark .bg-orange-50   { background-color: rgba(251,146,60,0.1); }
+.dark .bg-amber-100   { background-color: rgba(251,191,36,0.18); }
+.dark .bg-slate-100   { background-color: rgba(148,163,184,0.18); }
+.dark .bg-blue-100    { background-color: rgba(96,165,250,0.15); }
+.dark .bg-emerald-100 { background-color: rgba(52,211,153,0.15); }
+.dark .bg-purple-100  { background-color: rgba(167,139,250,0.15); }
+.dark .bg-orange-100  { background-color: rgba(251,146,60,0.15); }
+.dark .bg-pink-100    { background-color: rgba(244,114,182,0.15); }
+.dark .bg-violet-100  { background-color: rgba(167,139,250,0.15); }
+.dark .bg-green-100   { background-color: rgba(52,211,153,0.12); }
+.dark .bg-yellow-100  { background-color: rgba(251,191,36,0.12); }
+.dark .bg-red-100     { background-color: rgba(248,113,113,0.12); }
+.dark .bg-red-50      { background-color: rgba(248,113,113,0.08); }
+
+.dark .text-amber-700   { color: #fbbf24; }
+.dark .text-amber-500   { color: #f59e0b; }
+.dark .text-slate-600   { color: #94a3b8; }
+.dark .text-slate-400   { color: #64748b; }
+.dark .text-orange-500  { color: #f97316; }
+.dark .text-orange-700  { color: #fb923c; }
+.dark .text-blue-700    { color: #60a5fa; }
+.dark .text-blue-950    { color: #93c5fd; }
+.dark .text-emerald-700 { color: #34d399; }
+.dark .text-purple-700  { color: #a78bfa; }
+.dark .text-green-700   { color: #4ade80; }
+.dark .text-yellow-700  { color: #fbbf24; }
+.dark .text-red-600     { color: #f87171; }
+.dark .text-red-500     { color: #f87171; }
+.dark .text-red-700     { color: #fca5a5; }
+
+/* Plain border in dark mode */
+.dark .border { border-color: #3a3a3c; }
+
+/* Miscellaneous color fixes */
+.dark .text-green-600 { color: #4ade80; }
+.dark .text-blue-300  { color: #60a5fa; }
+.dark .text-blue-950  { color: #93c5fd; }
+.dark .hover\:bg-red-50:hover { background-color: rgba(248,113,113,0.08); }
+.dark .hover\:bg-blue-950\/5:hover { background-color: rgba(147,197,253,0.05); }
+
 @layer utilities {
   .scrollbar-hidden::-webkit-scrollbar {
-    display: none; /* Chrome, Safari */
+    display: none;
   }
   .scrollbar-hidden {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 
