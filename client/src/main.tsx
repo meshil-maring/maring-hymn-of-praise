@@ -1,11 +1,15 @@
 import "./registerSW";
 import { BookmarkProvider } from "./context/BookmarkContext";
+import { SettingsProvider } from "./context/SettingsContext";
+import { AuthProvider } from "./context/AuthContext";
+import { WorshipSetProvider } from "./context/WorshipSetContext";
 
 // main.tsx
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import MainRoutes from "./routes/main-routes";
+import CloudBookmarkSync from "./component/CloudBookmarkSync";
 import { setRealVH } from "./utils/setViewportHeight";
 
 const container = document.getElementById("root");
@@ -26,9 +30,16 @@ if ("serviceWorker" in navigator) {
 root.render(
   <React.StrictMode>
     <BrowserRouter>
-      <BookmarkProvider>
-        <MainRoutes />
-      </BookmarkProvider>
+      <AuthProvider>
+        <SettingsProvider>
+          <BookmarkProvider>
+            <WorshipSetProvider>
+              <CloudBookmarkSync />
+              <MainRoutes />
+            </WorshipSetProvider>
+          </BookmarkProvider>
+        </SettingsProvider>
+      </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>
 );

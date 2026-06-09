@@ -27,7 +27,7 @@ const BookmarkList = ({
         </button>
 
         <button onClick={() => removeBookmark(String(id))} className="ml-auto">
-          <BookmarkIcon fill="black" stroke="black" />
+          <BookmarkIcon fill="currentColor" stroke="currentColor" />
         </button>
       </div>
       <hr className="w-[80%] border-gray-300" />

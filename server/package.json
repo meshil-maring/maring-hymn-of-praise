@@ -5,12 +5,15 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "upload-images": "node scripts/upload-images.js"
   },
   "author": "Meshil Maring",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@supabase/supabase-js": "^2.107.0",
+    "adm-zip": "^0.5.17",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "dotevn": "^0.0.1-security",

@@ -56,7 +56,7 @@ my-app/
 Back-end
 =========================
 
-todolist-app/
+maring-hymn-of-praise/
 │
 ├── src/ # Main source code
 │ ├── config/ # Configuration files

@@ -43,13 +43,13 @@ const PageNavigate = () => {
           className={`${
             index == 1
               ? "bg-transparent text-transparent"
-              : "bg-bg-light text-blue-300"
+              : "bg-bg-white2 text-primary/50"
           }  px-3  py-1 text-center rounded-l-lg`}
         >
           {index && index - 1}
         </p>
 
-        <p className="bg-active text-white flex w-10 h-10 justify-center items-center rounded-lg text-lg font-medium">
+        <p className="bg-yellow text-black flex w-10 h-10 justify-center items-center rounded-lg text-lg font-bold">
           {index}
         </p>
 
@@ -57,7 +57,7 @@ const PageNavigate = () => {
           className={`${
             index == 461
               ? "bg-transparent text-transparent"
-              : "bg-bg-light text-blue-300"
+              : "bg-bg-white2 text-primary/50"
           }  px-3  py-1 text-center rounded-r-lg`}
         >
           {index && index + 1}

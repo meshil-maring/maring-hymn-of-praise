@@ -5,58 +5,54 @@ import CloseIcon from "../../../assets/icons/close";
 import ChangeToAIcon from "../../../assets/icons/changeToA";
 import ChangeToNIcon from "../../../assets/icons/changeToN";
 import SearchIcon from "../../../assets/icons/search";
+import { useSettings } from "../../../context/SettingsContext";
+
+const HISTORY_KEY = "searchHistory";
+const MAX_HISTORY = 8;
+const RV_KEY = "recentlyViewed";
 
 const Search = ({ searchClickHandler }: any) => {
+  const { settings } = useSettings();
   const [searchInput, setSearchInput] = useState<string>("");
-  const [inputType, setInputType] = useState<string>("text");
-  const [searchHistory, setSearchHistory] = useState<string>();
-  const [indexData, setIndexData] = useState<{ id: string; title: string }[]>(
-    []
-  );
+  const [inputType, setInputType] = useState<string>(settings.searchDefaultType);
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
+    if (!settings.searchHistory) return [];
+    try {
+      return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const [indexData, setIndexData] = useState<{ id: string; title: string }[]>([]);
+  const [recentlyViewed] = useState<{ id: number; title: string }[]>(() => {
+    try { return JSON.parse(localStorage.getItem(RV_KEY) || "[]"); } catch { return []; }
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
-  // --- Fetch index data only once ---
   useEffect(() => {
     fetch("/index.json")
       .then((res) => res.json())
       .then((data) => setIndexData(data))
       .catch((err) => console.error(err));
-
-    // TODO: Fix this real search history
-    if (1 == 1) return;
-    setSearchHistory("1");
   }, []);
 
-  // --- Focus input when input type changes ---
   useEffect(() => {
     inputRef.current?.focus();
   }, [inputType]);
 
-  // --- Handling navigate to song page ---
-  const navigateSong = (id: string | number) => {
-    navigate(`/song/${id}`);
-    searchClickHandler();
-  };
-
-  // --- Debounced search input ---
   const [debouncedInput, setDebouncedInput] = useState(searchInput);
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedInput(searchInput);
-    }, 200);
+    const timer = setTimeout(() => setDebouncedInput(searchInput), 200);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // --- Handle input change ---
   function searchHandler(e: React.ChangeEvent<HTMLInputElement>) {
     setSearchInput(e.target.value);
   }
 
-  // --- Filter results using memoization ---
   const searchFound = useMemo(() => {
     if (!debouncedInput.trim() || !indexData.length) return [];
-
     const inputValue = debouncedInput.toLowerCase();
     if (inputType === "text") {
       return indexData.filter(
@@ -64,23 +60,47 @@ const Search = ({ searchClickHandler }: any) => {
           data.title.toLowerCase().includes(inputValue) ||
           data.id.includes(inputValue)
       );
-    } else {
-      return indexData.filter((data) => data.id.includes(inputValue));
     }
+    return indexData.filter((data) => data.id.includes(inputValue));
   }, [debouncedInput, inputType, indexData]);
 
-  // --- Change input type ---
   function inputTypeHandler() {
     setInputType((prev) => (prev === "text" ? "number" : "text"));
     setSearchInput("");
   }
 
-  // --- Clear input ---
   function clearInputHandler() {
     setSearchInput("");
   }
 
-  // --- Highlight matched text (memoized) ---
+  const clearHistory = () => {
+    setRecentSearches([]);
+    localStorage.removeItem(HISTORY_KEY);
+  };
+
+  const removeHistoryItem = (term: string) => {
+    const updated = recentSearches.filter((h) => h !== term);
+    setRecentSearches(updated);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+  };
+
+  const saveHistory = (query: string) => {
+    const trimmed = query.trim();
+    if (!settings.searchHistory || !trimmed) return;
+    const updated = [
+      trimmed,
+      ...recentSearches.filter((h) => h !== trimmed),
+    ].slice(0, MAX_HISTORY);
+    setRecentSearches(updated);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+  };
+
+  const navigateSong = (id: string | number) => {
+    saveHistory(debouncedInput);
+    navigate(`/song/${id}`);
+    searchClickHandler();
+  };
+
   const highlightMatch = useMemo(() => {
     return (text: string) => {
       if (!debouncedInput) return text;
@@ -92,10 +112,92 @@ const Search = ({ searchClickHandler }: any) => {
     };
   }, [debouncedInput]);
 
-  // --- Render search results ---
-  const searchResult = () => {
-    return !searchHistory ? (
-      <ul className="mt-4 flex flex-col between items-center gap-2 overflow-y-auto scrollbar-hidden">
+  const renderContent = () => {
+    if (!debouncedInput.trim()) {
+      if (settings.searchHistory && recentSearches.length > 0) {
+        return (
+          <div className="mt-4">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs text-gray-400 font-medium">Recent</p>
+              <button
+                onClick={clearHistory}
+                className="text-xs text-active font-medium"
+              >
+                Clear
+              </button>
+            </div>
+            <ul className="flex flex-col gap-1">
+              {recentSearches.map((term, i) => (
+                <li key={i}>
+                  <div className="flex items-center">
+                    <button
+                      onClick={() => setSearchInput(term)}
+                      className="flex items-center gap-3 flex-1 py-2 text-left"
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        className="text-gray-400 flex-none"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <span className="text-sm text-gray-700">{term}</span>
+                    </button>
+                    <button
+                      onClick={() => removeHistoryItem(term)}
+                      className="p-2 text-gray-400"
+                    >
+                      <CloseIcon />
+                    </button>
+                  </div>
+                  {i < recentSearches.length - 1 && (
+                    <hr className="w-full border-gray-100" />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      }
+      if (recentlyViewed.filter((r) => r.title).length > 0) {
+        return (
+          <div className="mt-4">
+            <p className="text-xs text-gray-400 font-medium mb-2">Recently Viewed</p>
+            <ul className="flex flex-col gap-1">
+              {recentlyViewed.filter((r) => r.title).slice(0, 5).map((item, i) => (
+                <li key={i}>
+                  <button
+                    onClick={() => navigateSong(item.id)}
+                    className="flex items-center gap-3 w-full py-2 text-left"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 flex-none">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span className="bg-yellow h-6 w-6 flex justify-center items-center rounded-full text-xs font-bold flex-none">
+                      {String(item.id).padStart(3, "0")}
+                    </span>
+                    <span className="text-sm text-gray-700 truncate">{item.title}</span>
+                  </button>
+                  {i < Math.min(recentlyViewed.filter((r) => r.title).length, 5) - 1 && (
+                    <hr className="w-full border-gray-100" />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      }
+
+      return null;
+    }
+
+    return (
+      <ul className="mt-4 flex flex-col items-center gap-2 overflow-y-auto scrollbar-hidden">
         {searchFound.map((items, index) => (
           <li
             className="w-full flex flex-col gap-2 justify-center items-center"
@@ -112,7 +214,7 @@ const Search = ({ searchClickHandler }: any) => {
                 dangerouslySetInnerHTML={{
                   __html: highlightMatch(items.title),
                 }}
-              ></p>
+              />
               <span className="ml-auto">
                 <SearchIcon />
               </span>
@@ -121,8 +223,6 @@ const Search = ({ searchClickHandler }: any) => {
           </li>
         ))}
       </ul>
-    ) : (
-      <p className="mt-8 flex flex-col justify-between items-center gap-2"></p>
     );
   };
 
@@ -185,7 +285,7 @@ const Search = ({ searchClickHandler }: any) => {
         )}
       </div>
 
-      {searchResult()}
+      {renderContent()}
     </div>
   );
 };

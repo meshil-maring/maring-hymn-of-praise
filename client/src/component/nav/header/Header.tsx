@@ -3,8 +3,6 @@ import { useState } from "react";
 import MenuIcon from "../../../assets/icons/menu";
 import SearchIcon from "../../../assets/icons/search";
 import StarIcon from "../../../assets/icons/star";
-import { COLORS } from "../../../constants/color";
-
 import Search from "./Search";
 import Bookmark from "../../../pages/home/Bookmark";
 import LeftNavigation from "../../../component/nav/header/LeftNavigation";
@@ -30,7 +28,7 @@ const Header = () => {
     <>
       <header className="flex h-[72px] items-center justify-between px-2">
         <button onClick={openNavigate}>
-          <MenuIcon fill={COLORS.primary} stroke={COLORS.primary} size={24} />
+          <MenuIcon fill="currentColor" stroke="currentColor" size={24} />
         </button>
 
         {navigation && <LeftNavigation navigateHandler={openNavigate} />}
@@ -42,7 +40,7 @@ const Header = () => {
             </h1>
 
             <button onClick={searchClickHandler}>
-              <SearchIcon stroke={COLORS.primary} />
+              <SearchIcon stroke="currentColor" />
             </button>
           </div>
         ) : (
@@ -50,7 +48,7 @@ const Header = () => {
         )}
 
         <button onClick={bookmarkHandler}>
-          <StarIcon fill={COLORS.primary} stroke={COLORS.primary} />
+          <StarIcon fill="none" stroke="currentColor" />
         </button>
 
         {bookmarkActive && <Bookmark bookmark={bookmarkHandler} />}

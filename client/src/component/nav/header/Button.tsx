@@ -1,12 +1,24 @@
 import { useNavigate } from "react-router-dom";
 
-const Button = ({ title, url }: { title: string; url: string }) => {
+const Button = ({
+  title,
+  url,
+  variant = "primary",
+}: {
+  title: string;
+  url: string;
+  variant?: "primary" | "outline";
+}) => {
   const navigate = useNavigate();
 
   return (
     <button
       onClick={() => navigate(`${url}`)}
-      className="text-white p-3 text-center bg-blue-950 w-full"
+      className={`p-3 text-center w-full rounded-sm font-medium text-sm transition-colors ${
+        variant === "outline"
+          ? "border border-blue-950 text-blue-950 hover:bg-blue-950/5"
+          : "bg-blue-950 text-white hover:bg-blue-900"
+      }`}
     >
       {title}
     </button>

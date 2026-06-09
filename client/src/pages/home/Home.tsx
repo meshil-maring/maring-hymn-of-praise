@@ -5,9 +5,12 @@ import Header from "../../component/nav/header/Header";
 import Category from "./Category";
 import ListView from "./ListView";
 import InstallPWA from "../../component/InstallButton";
+import DailyHymn from "../../component/DailyHymn";
+import { useSettings } from "../../context/SettingsContext";
 // import MessageComp from "../../component/Message";
 
 const Home = () => {
+  const { settings } = useSettings();
   const [listType, setListType] = useState<string>("Numerical");
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
 
@@ -31,7 +34,7 @@ const Home = () => {
     window.addEventListener("offline", handleOffline);
 
     isOnline &&
-      fetch("https://maring-hymn-of-praise-server.onrender.com/")
+      fetch(`${import.meta.env.VITE_SERVER_URL}/`)
         .then((res) => res.json())
         .then((data) => localStorage.setItem("songData", JSON.stringify(data)));
 
@@ -59,6 +62,7 @@ const Home = () => {
       )}
 
       {/* Category and List */}
+      {settings.dailyHymn && <DailyHymn />}
       <Category activeHandler={activeHandler} />
       <ListView listType={listType} />
 
