@@ -1,5 +1,5 @@
-import hymnIndex from "../client/public/index.json";
-import topicalIndex from "../client/public/topical_index.json";
+import hymnIndex from "./data/index.json";
+import topicalIndex from "./data/topical_index.json";
 
 export type Hymn = {
   id: string;
