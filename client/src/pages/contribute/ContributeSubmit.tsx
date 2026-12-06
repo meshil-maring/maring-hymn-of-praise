@@ -23,9 +23,14 @@ const ContributeSubmit = () => {
   const { user } = useAuth();
 
   const [songId, setSongId] = useState(searchParams.get("songId") || "");
-  const [changeType, setChangeType] = useState<ChangeType>("lyrics");
-  const [originalText, setOriginalText] = useState("");
-  const [suggestedText, setSuggestedText] = useState("");
+  const changeTypeParam = searchParams.get("changeType");
+  const initialChangeType: ChangeType =
+    changeTypeParam && CHANGE_TYPES.some((item) => item.value === changeTypeParam)
+      ? (changeTypeParam as ChangeType)
+      : "lyrics";
+  const [changeType, setChangeType] = useState<ChangeType>(initialChangeType);
+  const [originalText, setOriginalText] = useState(searchParams.get("originalText") || "");
+  const [suggestedText, setSuggestedText] = useState(searchParams.get("suggestedText") || "");
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
