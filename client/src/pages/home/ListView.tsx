@@ -28,6 +28,9 @@ const ListView = ({ listType }: { listType: string }) => {
   const { addBookmark, removeBookmark, isBookmark } = useBookmarks();
   const { settings } = useSettings();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastScrollIndexRef = useRef(0);
+  const lastScrollTopRef = useRef(0);
+  const scrollSaveTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     fetch("/index.json")
@@ -49,15 +52,19 @@ const ListView = ({ listType }: { listType: string }) => {
     return () => observer.disconnect();
   }, []);
 
-  const displayData: { id: string; title: string }[] = isOrderType(listType)
-    ? [...listData].sort((a, b) =>
+  const displayData = useMemo(() => {
+    if (isOrderType(listType)) {
+      return [...listData].sort((a, b) =>
         listType === "Numerical"
           ? a.id.localeCompare(b.id)
           : a.title.localeCompare(b.title)
-      )
-    : (
-        topicalData.find((t) => t.category === listType)?.list ?? []
-      ).map((item) => ({ id: String(item.id), title: item.title }));
+      );
+    }
+
+    return (topicalData.find((t) => t.category === listType)?.list ?? []).map(
+      (item) => ({ id: String(item.id), title: item.title })
+    );
+  }, [listData, listType, topicalData]);
 
   useEffect(() => {
     setShowOverlay(false);
@@ -68,14 +75,37 @@ const ListView = ({ listType }: { listType: string }) => {
     const saved = sessionStorage.getItem(`scroll-${listType}`);
     const top = saved ? Number(saved) : 0;
     scrollRef.current.scrollTop = top;
+    lastScrollTopRef.current = top;
+    lastScrollIndexRef.current = Math.floor(top / ITEM_HEIGHT);
     setScrollTop(top);
+
+    return () => {
+      if (scrollSaveTimeoutRef.current !== null) {
+        window.clearTimeout(scrollSaveTimeoutRef.current);
+        scrollSaveTimeoutRef.current = null;
+        sessionStorage.setItem(`scroll-${listType}`, String(lastScrollTopRef.current));
+      }
+    };
   }, [displayData.length, listType]);
 
   const handleScroll = () => {
     if (!scrollRef.current) return;
     const top = scrollRef.current.scrollTop;
-    setScrollTop(top);
-    sessionStorage.setItem(`scroll-${listType}`, String(top));
+    lastScrollTopRef.current = top;
+
+    const scrollIndex = Math.floor(top / ITEM_HEIGHT);
+    if (scrollIndex !== lastScrollIndexRef.current) {
+      lastScrollIndexRef.current = scrollIndex;
+      setScrollTop(top);
+    }
+
+    if (scrollSaveTimeoutRef.current !== null) {
+      window.clearTimeout(scrollSaveTimeoutRef.current);
+    }
+    scrollSaveTimeoutRef.current = window.setTimeout(() => {
+      sessionStorage.setItem(`scroll-${listType}`, String(lastScrollTopRef.current));
+      scrollSaveTimeoutRef.current = null;
+    }, 150);
   };
 
   const startIndex = Math.max(0, Math.floor(scrollTop / ITEM_HEIGHT) - BUFFER);
@@ -126,6 +156,8 @@ const ListView = ({ listType }: { listType: string }) => {
     if (!scrollRef.current) return;
     const pos = index * ITEM_HEIGHT;
     scrollRef.current.scrollTop = pos;
+    lastScrollTopRef.current = pos;
+    lastScrollIndexRef.current = index;
     setScrollTop(pos);
   };
 
@@ -137,7 +169,11 @@ const ListView = ({ listType }: { listType: string }) => {
         onScroll={handleScroll}
         className="flex-1 bg-white relative z-10 py-4 mt-2 rounded-t-2xl h-full overflow-y-auto scrollbar-hidden"
       >
-        <ul style={{ height: totalHeight, position: "relative" }}>
+        <ul
+          key={listType}
+          className="list-view-enter"
+          style={{ height: totalHeight, position: "relative" }}
+        >
           <div style={{ paddingTop }}>
             {visibleItems.map((ele, idx) => (
               <ListItem
